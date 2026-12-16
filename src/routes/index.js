@@ -1,0 +1,11 @@
+const router = require('express').Router();
+router.use('/auth', require('./auth'));
+router.use('/users', require('./user'));
+router.use('/facilities', require('./facility'));
+router.use('/pricing-rules', require('./pricing'));
+router.use('/sessions', require('./session'));
+router.use('/payments', require('./payment'));
+router.use('/dashboard', require('./dashboard'));
+router.use('/reports', require('./report'));
+router.use('/audit-logs', require('./audit'));
+module.exports = router;

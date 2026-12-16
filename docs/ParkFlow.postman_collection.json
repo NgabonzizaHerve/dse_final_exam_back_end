@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "ParkFlow API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:3000"},
+    {"key": "token", "value": ""},
+    {"key": "facilityId", "value": ""},
+    {"key": "slotId", "value": ""},
+    {"key": "sessionId", "value": ""},
+    {"key": "paymentId", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\n  \"identifier\": \"owner@parkflow.rw\",\n  \"password\": \"Park@123\"\n}"},
+        "url": "{{baseUrl}}/api/auth/login"
+      },
+      "event": [{"listen": "test", "script": {"exec": [
+        "const response = pm.response.json();",
+        "if (response.success && response.data.token) {",
+        "  pm.collectionVariables.set('token', response.data.token);",
+        "}"
+      ], "type": "text/javascript"}}]
+    },
+    {"name":"Current user","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/auth/me"}},
+    {"name":"Create user","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"fullName\":\"New Staff\",\n  \"email\":\"staff@parkflow.rw\",\n  \"phone\":\"0788111002\",\n  \"password\":\"Park1234\",\n  \"role\":\"ATTENDANT\",\n  \"facilityIds\":[\"{{facilityId}}\"]\n}"},"url":"{{baseUrl}}/api/users"}},
+    {"name":"List users","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/users?page=1&limit=20"}},
+    {"name":"List facilities","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/facilities"}},
+    {"name":"List slots","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/facilities/{{facilityId}}/slots?status=AVAILABLE"}},
+    {"name":"List pricing rules","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/pricing-rules?facilityId={{facilityId}}"}},
+    {"name":"Register session","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"facilityId\":\"{{facilityId}}\",\n  \"plateNumber\":\"RAD 412 B\",\n  \"vehicleType\":\"CAR\",\n  \"customerPhone\":\"0788111001\",\n  \"slotId\":\"{{slotId}}\"\n}"},"url":"{{baseUrl}}/api/sessions"}},
+    {"name":"List sessions","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/sessions?facilityId={{facilityId}}&status=ACTIVE&page=1&limit=20"}},
+    {"name":"Get session","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/sessions/{{sessionId}}"}},
+    {"name":"Checkout session","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/sessions/{{sessionId}}/checkout"}},
+    {"name":"Create payment","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"sessionId\":\"{{sessionId}}\",\n  \"method\":\"CASH\",\n  \"amount\":500\n}"},"url":"{{baseUrl}}/api/payments"}},
+    {"name":"Simulate Mobile Money","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"outcome\":\"SUCCESS\",\n  \"failureReason\":\"\"\n}"},"url":"{{baseUrl}}/api/payments/{{paymentId}}/simulate-mobile-money"}},
+    {"name":"Void payment","request":{"method":"POST","header":[{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"reason\":\"Incorrect transaction\"\n}"},"url":"{{baseUrl}}/api/payments/{{paymentId}}/void"}},
+    {"name":"List payments","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/payments?facilityId={{facilityId}}"}},
+    {"name":"Get receipt","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/payments/{{paymentId}}/receipt"}},
+    {"name":"Dashboard summary","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/dashboard/summary?facilityId={{facilityId}}"}},
+    {"name":"Session report","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/reports/sessions?facilityId={{facilityId}}"}},
+    {"name":"Revenue report","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/reports/revenue?facilityId={{facilityId}}"}},
+    {"name":"Audit logs","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/api/audit-logs?page=1&limit=20"}},
+    {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/health"}}
+  ]
+}

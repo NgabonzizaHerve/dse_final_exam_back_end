@@ -97,7 +97,7 @@ create table parking_sessions (
   created_at timestamptz not null default now(),
   foreign key (slot_id, facility_id) references parking_slots(id, facility_id),
   check (exit_time is null or exit_time >= entry_time),
-  check ((status = 'ACTIVE' and exit_time is null) or (status = 'COMPLETED' and exit_time is not null))
+  check (status = 'ACTIVE' or exit_time is not null)
 );
 
 create unique index uq_active_session_per_slot on parking_sessions (slot_id) where status = 'ACTIVE';

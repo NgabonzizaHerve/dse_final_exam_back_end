@@ -103,3 +103,8 @@ Fee calculation is intentionally server-side. Checkout and payment completion us
 5. Set the health check path to `/health`.
 
 Render injects its own `PORT` environment variable, so the server uses `PORT` from the environment.
+
+## Live deployment
+- Application: https://YOUR-SITE.netlify.app
+- API health check: https://parkflow-api-c05n.onrender.com/health
+- The free server sleeps, so the first request can take up to a minute.
